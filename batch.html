@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Batch Import – Edge TTS Soundboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .log-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-item.ok { border-color: var(--success); }
+    .log-item.err { border-color: var(--danger); color: #fca5a5; }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="./index.html" class="back-link">← Soundboard</a>
+    <h1>JSON Batch-Generator</h1>
+    <div style="width:70px;"></div>
+  </header>
+
+  <main>
+    <div class="card">
+      <label for="jsonInput">JSON-Liste der zu erstellenden Buttons</label>
+      <textarea id="jsonInput">[
+  {
+    "label": "Nicht scharf",
+    "text": "Bitte nicht scharf machen, danke.",
+    "voice": "th-TH-NiwatNeural",
+    "translate_to": "th",
+    "color": "#22c55e"
+  },
+  {
+    "label": "Rechnung bitte",
+    "text": "Die Rechnung bitte.",
+    "voice": "th-TH-NiwatNeural",
+    "translate_to": "th",
+    "color": "#3b82f6"
+  }
+]</textarea>
+
+      <div class="hint">
+        Pflichtfelder pro Eintrag: <code>label</code> und <code>text</code>.<br>
+        Optional: <code>voice</code> (Standard: <code>th-TH-NiwatNeural</code>), <code>translate_to</code> (z. B. <code>"th"</code>, <code>"en"</code> oder <code>""</code>), <code>rate</code>, <code>pitch</code>, <code>color</code>.
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" id="formatBtn" type="button">JSON formatieren</button>
+        <button class="btn-primary" id="runBatchBtn" type="button">Alle generieren & speichern</button>
+      </div>
+    </div>
+
+    <div class="card" id="progressCard" style="display:none;">
+      <strong id="progressSummary">Verarbeite...</strong>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </main>
+
+  <script>
+    const DB_NAME = "EdgeTTSSoundboardDB";
+    const STORE_NAME = "pads";
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePad(pad) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(pad);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function arrayBufferToWavBlob(arrayBuffer) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+      const numChannels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const length = audioBuffer.length * numChannels * 2;
+      const buffer = new ArrayBuffer(44 + length);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + length, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, length, true);
+
+      let offset = 44;
+      const channels = [];
+      for (let c = 0; c < numChannels; c++) channels.push(audioBuffer.getChannelData(c));
+
+      for (let i = 0; i < audioBuffer.length; i++) {
+        for (let c = 0; c < numChannels; c++) {
+          let sample = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+          offset += 2;
+        }
+      }
+      await ctx.close();
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function getServerUrl() {
+      return (localStorage.getItem("termux_tts_url") || "http://127.0.0.1:5000").replace(/\/+$/, "");
+    }
+
+    document.getElementById("formatBtn").onclick = () => {
+      const area = document.getElementById("jsonInput");
+      try {
+        area.value = JSON.stringify(JSON.parse(area.value), null, 2);
+      } catch (e) {
+        alert("Ungültiges JSON: " + e.message);
+      }
+    };
+
+    document.getElementById("runBatchBtn").onclick = async () => {
+      const area = document.getElementById("jsonInput");
+      const btn = document.getElementById("runBatchBtn");
+      const progressCard = document.getElementById("progressCard");
+      const summary = document.getElementById("progressSummary");
+      const logList = document.getElementById("logList");
+
+      let items;
+      try {
+        items = JSON.parse(area.value);
+        if (!Array.isArray(items) || items.length === 0) {
+          throw new Error("Das JSON muss ein nicht-leeres Array [...] sein.");
+        }
+      } catch (e) {
+        alert("JSON-Fehler: " + e.message);
+        return;
+      }
+
+      btn.disabled = true;
+      progressCard.style.display = "block";
+      logList.innerHTML = "";
+
+      let successCount = 0;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const label = (item.label || "").trim();
+        const text = (item.text || "").trim();
+        const voice = item.voice || "th-TH-NiwatNeural";
+        const translateTo = item.translate_to !== undefined ? item.translate_to : (voice.startsWith("de-") ? "" : voice.slice(0, 2));
+        const rate = item.rate || "+0%";
+        const pitch = item.pitch || "+0Hz";
+        const color = item.color || "#3b82f6";
+
+        summary.textContent = `Verarbeite ${i + 1} von ${items.length}...`;
+
+        const row = document.createElement("div");
+        row.className = "log-item";
+        row.innerHTML = `<span>${label || "(ohne Label)"}</span><span class="badge">⏳ Läuft...</span>`;
+        logList.appendChild(row);
+
+        if (!label || !text) {
+          row.classList.add("err");
+          row.querySelector(".badge").textContent = "❌ Fehlendes label/text";
+          continue;
+        }
+
+        try {
+          const res = await fetch(getServerUrl() + "/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, voice, rate, pitch, translate_to: translateTo })
+          });
+
+          if (!res.ok) {
+            let detail = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson.error) detail += `: ${errJson.error}`;
+            } catch (_) {}
+            throw new Error(detail);
+          }
+
+          const translatedHeader = res.headers.get("X-Translated-Text");
+          const translatedText = translatedHeader ? decodeURIComponent(translatedHeader) : text;
+          const audioBuffer = await res.arrayBuffer();
+          const wavBlob = await arrayBufferToWavBlob(audioBuffer);
+
+          await savePad({
+            id: "pad_" + Date.now() + "_" + i,
+            label,
+            text,
+            translatedText,
+            voice,
+            rate,
+            pitch,
+            color,
+            wavBlob,
+            createdAt: Date.now() + i
+          });
+
+          successCount++;
+          row.classList.add("ok");
+          row.querySelector(".badge").textContent = `✅ Gespeichert`;
+        } catch (err) {
+          row.classList.add("err");
+          row.querySelector(".badge").textContent = `❌ ${err.message}`;
+        }
+      }
+
+      summary.textContent = `Fertig: ${successCount} von ${items.length} Buttons gespeichert.`;
+      btn.disabled = false;
+    };
+  </script>
+</body>
+</html>

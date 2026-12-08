@@ -433,6 +433,7 @@
     <div class="header-actions">
       <button class="btn-icon" id="settingsBtn" title="Server-Einstellungen">⚙️</button>
       <button class="btn-icon" id="editModeBtn">Bearbeiten</button>
+      <a href="./batch.html" class="btn-icon" style="text-decoration:none; display:inline-flex; align-items:center;">Batch</a>
       <button class="btn-primary" id="addBtn">+ Neu</button>
     </div>
   </header>
@@ -567,7 +568,7 @@
           const CACHE_NAME = 'edge-tts-soundboard-v2';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
-            e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));
+            e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './batch.html'])));
           });
           self.addEventListener('activate', (e) => {
             e.waitUntil(self.clients.claim());
