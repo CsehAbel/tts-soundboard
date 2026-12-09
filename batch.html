@@ -330,7 +330,7 @@
         const label = (item.label || "").trim();
         const text = (item.text || "").trim();
         const voice = item.voice || "th-TH-NiwatNeural";
-        const translateTo = item.translate_to !== undefined ? item.translate_to : (voice.startsWith("de-") ? "" : voice.slice(0, 2));
+        const translateTo = item.translate_to || "";
         const rate = item.rate || "+0%";
         const pitch = item.pitch || "+0Hz";
         const color = item.color || "#3b82f6";
